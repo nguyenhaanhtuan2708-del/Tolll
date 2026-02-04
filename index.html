@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Manager Lite</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, Arial;
+  background: #f4f6fa;
+}
+header {
+  background: #5b5cff;
+  color: white;
+  padding: 14px;
+  text-align: center;
+  font-size: 18px;
+}
+.container { padding: 12px; }
+input, button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 8px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #5b5cff;
+  color: white;
+  border: none;
+}
+.group {
+  margin-top: 16px;
+}
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 8px;
+}
+.card button {
+  margin-top: 6px;
+  background: #eee;
+  color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<header>🌐 Web Manager</header>
+
+<div class="container">
+  <input id="search" placeholder="🔍 Tìm web..." oninput="render()">
+  <button onclick="addWeb()">➕ Thêm web</button>
+  <div id="list"></div>
+</div>
+
+<script>
+const KEY = "WEB_MANAGER_LITE";
+let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  render();
+}
+
+function addWeb() {
+  const name = prompt("Tên web");
+  const url = prompt("Link web");
+  const group = prompt("Nhóm (vd: Ngân hàng, Tool)");
+  if (!name || !url) return;
+  data.push({ name, url, group });
+  save();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const k = document.getElementById("search").value.toLowerCase();
+  list.innerHTML = "";
+
+  const groups = {};
+  data.forEach(w => {
+    if (w.name.toLowerCase().includes(k)) {
+      if (!groups[w.group]) groups[w.group] = [];
+      groups[w.group].push(w);
+    }
+  });
+
+  for (let g in groups) {
+    list.innerHTML += `<div class="group"><b>📁 ${g}</b></div>`;
+    groups[g].forEach(w => {
+      list.innerHTML += `
+        <div class="card">
+          <b>${w.name}</b>
+          <button onclick="window.open('${w.url}', '_blank')">Mở</button>
+          <button onclick="removeWeb('${w.name}')">Xoá</button>
+        </div>`;
+    });
+  }
+}
+
+function removeWeb(name) {
+  if (confirm("Xoá web này?")) {
+    data = data.filter(w => w.name !== name);
+    save();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
